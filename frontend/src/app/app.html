@@ -1,0 +1,232 @@
+<div class="bg-orb orb-a"></div>
+<div class="bg-orb orb-b"></div>
+<div class="grain"></div>
+
+<div class="layout-root">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
+      </div>
+      <h2>Evently</h2>
+    </div>
+
+    <nav class="side-nav">
+      <button [class.active]="activeSection === 'events'" (click)="setSection('events')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+        Browse Events
+      </button>
+      <button [class.active]="activeSection === 'bookings'" (click)="setSection('bookings')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        My Bookings
+      </button>
+      @if (!currentUser) {
+        <button [class.active]="activeSection === 'auth'" (click)="setSection('auth')">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+          Sign In
+        </button>
+      }
+    </nav>
+
+    <div class="spacer"></div>
+
+    @if (currentUser) {
+      <div class="user-block">
+        <div class="user-info">
+          <strong>{{ currentUser.username }}</strong>
+          <span>{{ currentUser.role }}</span>
+        </div>
+        <button class="logout-btn" (click)="logout()" title="Logout">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+        </button>
+      </div>
+    }
+  </aside>
+
+  <main class="content-area">
+    @if (message || error) {
+      <div class="toast-container">
+        @if (message) { <div class="toast success reveal">{{ message }}</div> }
+        @if (error) { <div class="toast error reveal">{{ error }}</div> }
+      </div>
+    }
+
+    @if (activeSection === 'events') {
+      <div class="view-header reveal">
+        <div>
+          <h1>Global Events</h1>
+          <p class="muted">Discover and book the best web and tech events worldwide.</p>
+        </div>
+        <div class="search-bar">
+          <div class="input-group">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input [(ngModel)]="search.q" (ngModelChange)="loadEvents()" placeholder="Search title..." />
+          </div>
+          <div class="input-group">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <input [(ngModel)]="search.location" (ngModelChange)="loadEvents()" placeholder="Location..." />
+          </div>
+        </div>
+      </div>
+
+      @if (isPrivileged()) {
+        <section class="admin-panel card reveal">
+          <div class="panel-head">
+            <h3>Organizer Console</h3>
+            <p>Publish events to the public feed</p>
+          </div>
+          <div class="form-row">
+            <input [(ngModel)]="eventForm.title" placeholder="Event Title" />
+            <input [(ngModel)]="eventForm.location" placeholder="Location" />
+            <input [(ngModel)]="eventForm.date" type="datetime-local" />
+            <input [(ngModel)]="eventForm.capacity" type="number" placeholder="Caps" style="width: 80px" />
+          </div>
+          <div class="form-row">
+            <textarea [(ngModel)]="eventForm.description" placeholder="Short description of the event..."></textarea>
+            <button class="btn-primary" (click)="createEvent()">Deploy Event</button>
+          </div>
+        </section>
+      }
+
+      <div class="events-controls reveal">
+        <h2>Live Feed</h2>
+        <div class="ticket-stepper">
+          <span>Tickets:</span>
+          <input type="number" [(ngModel)]="bookingTickets" min="1" max="10" />
+        </div>
+      </div>
+
+      <div class="events-grid">
+        @if (loadingEvents) {
+          <div class="loader-box">
+            <div class="spinner"></div>
+            <p>Fetching events...</p>
+          </div>
+        } @else if (events.length === 0) {
+          <div class="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+            <p>No events found for your search.</p>
+          </div>
+        } @else {
+          @for (event of events; track event.eventId; let i = $index) {
+            <article class="event-card-v2" [style.--delay.s]="i * 0.05">
+              <div class="card-image">
+                <div class="badge">{{ event.location }}</div>
+              </div>
+              <div class="card-body">
+                <h3>{{ event.title }}</h3>
+                <p>{{ event.description }}</p>
+                <div class="card-meta">
+                  <span>{{ event.date | date:'mediumDate' }}</span>
+                  <span>Seats: {{ event.capacity }}</span>
+                </div>
+                <div class="card-actions">
+                  @if (!currentUser) {
+                    <button class="btn-secondary disabled-hint" (click)="setSection('auth')" title="Login to book">
+                      Login to Book
+                    </button>
+                  } @else {
+                    <button class="btn-secondary" (click)="book(event.eventId)">Book Now</button>
+                    @if (isPrivileged()) {
+                      <button class="btn-danger-icon" (click)="deleteEvent(event.eventId)" title="Delete Event">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                      </button>
+                    }
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        }
+      </div>
+    }
+
+    @if (activeSection === 'bookings') {
+      <div class="view-header reveal">
+        <h1>Your Tickets</h1>
+        <p class="muted">Manage your active registrations and past events.</p>
+      </div>
+
+      @if (!currentUser) {
+        <div class="empty-state reveal">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <h3>Locked View</h3>
+          <p>Sign in to your account to view your bookings.</p>
+          <button class="btn-primary" (click)="setSection('auth')">Go to Login</button>
+        </div>
+      } @else if (loadingBookings) {
+        <div class="loader-box">
+          <div class="spinner"></div>
+          <p>Loading your history...</p>
+        </div>
+      } @else if (myBookings.length === 0) {
+        <div class="empty-state reveal">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></svg>
+          <h3>No Bookings</h3>
+          <p>You haven't booked any events yet.</p>
+          <button class="btn-primary" (click)="setSection('events')">Browse Events</button>
+        </div>
+      } @else {
+        <div class="booking-grid reveal">
+          @for (booking of myBookings; track booking.bookingId) {
+            <div class="booking-ticket">
+              <div class="ticket-main">
+                <span class="ticket-label">Event Admission</span>
+                <h3>{{ booking.event.title }}</h3>
+                <div class="ticket-info">
+                  <span>{{ booking.event.location }}</span>
+                  <span>{{ booking.event.date | date:'longDate' }}</span>
+                </div>
+              </div>
+              <div class="ticket-side">
+                <div class="count">{{ booking.tickets }}</div>
+                <span>Tickets</span>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    }
+
+    @if (activeSection === 'auth') {
+      <div class="auth-center reveal">
+        <div class="auth-card">
+           <div class="tabs">
+            <button [class.active]="authMode === 'login'" (click)="authMode='login'">Sign In</button>
+            <button [class.active]="authMode === 'register'" (click)="authMode='register'">Create Account</button>
+          </div>
+
+          <div class="auth-body">
+            <h2>{{ authMode === 'login' ? 'Welcome Back' : 'Join Evently' }}</h2>
+            <p class="muted">Access global tech events and more.</p>
+
+            <div class="form-group">
+              <label>Username</label>
+              <input [(ngModel)]="auth.username" placeholder="Enter your username" />
+            </div>
+
+            <div class="form-group">
+              <label>Password</label>
+              <input [(ngModel)]="auth.password" type="password" placeholder="••••••••" />
+            </div>
+
+            @if (authMode === 'register') {
+              <div class="form-group">
+                <label>Join as</label>
+                <select [(ngModel)]="auth.role">
+                  <option>Attendee</option>
+                  <option>Organizer</option>
+                  <option>Admin</option>
+                </select>
+              </div>
+            }
+
+            <button class="btn-primary full" (click)="submitAuth()">
+              {{ authMode === 'login' ? 'Login' : 'Register Now' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </main>
+</div>
